@@ -4,7 +4,10 @@ import com.grewmeet.dating.datingqueryservice.domain.DatingEvent;
 import com.grewmeet.dating.datingqueryservice.dto.response.DatingEventResponse;
 import com.grewmeet.dating.datingqueryservice.dto.response.EventParticipantResponse;
 import com.grewmeet.dating.datingqueryservice.dto.response.PagedResponse;
+import com.grewmeet.dating.datingqueryservice.domain.ParticipantStatus;
+import com.grewmeet.dating.datingqueryservice.domain.EventParticipant;
 import com.grewmeet.dating.datingqueryservice.repository.DatingEventRepository;
+import com.grewmeet.dating.datingqueryservice.repository.EventParticipantRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -21,6 +24,7 @@ import java.util.UUID;
 public class DatingEventServiceImpl implements DatingEventService {
     
     private final DatingEventRepository datingEventRepository;
+    private final EventParticipantRepository eventParticipantRepository;
     
     @Override
     public PagedResponse<DatingEventResponse> getEvents(int page, int size) {
@@ -57,9 +61,42 @@ public class DatingEventServiceImpl implements DatingEventService {
 
     @Override
     public PagedResponse<DatingEventResponse> getUserEvents(UUID authUserId, int page, int size) {
-        // TODO: 사용자별 이벤트 조회 로직 구현
         log.info("Fetching events for user: {}, page: {}, size: {}", authUserId, page, size);
-        throw new RuntimeException("Not implemented yet");
+
+        if (page < 0) {
+            throw new IllegalArgumentException("page must be >= 0");
+        }
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException("size must be between 1 and 100");
+        }
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<EventParticipant> participantsPage = eventParticipantRepository
+                .findByAuthUserIdAndStatus(authUserId, ParticipantStatus.ACTIVE, pageable);
+
+        List<UUID> meetingUuids = participantsPage.getContent()
+                .stream()
+                .map(p -> p.getMeetingUuid())
+                .toList();
+
+        if (meetingUuids.isEmpty()) {
+            return PagedResponse.from(participantsPage, List.of());
+        }
+
+        List<DatingEvent> events = datingEventRepository.findByMeetingUuidIn(meetingUuids);
+
+        // order by the order of meetingUuids from participants page
+        List<DatingEventResponse> content = meetingUuids.stream()
+                .map(mu -> events.stream()
+                        .filter(e -> e.getMeetingUuid().equals(mu))
+                        .findFirst()
+                        .orElse(null))
+                .filter(e -> e != null)
+                .map(this::convertToResponse)
+                .toList();
+
+        return PagedResponse.from(participantsPage, content);
     }
     
     @Override

@@ -9,6 +9,7 @@ import org.springframework.data.mongodb.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -40,4 +41,7 @@ public interface DatingEventRepository extends MongoRepository<DatingEvent, Stri
            "{ 'location': { $regex: ?0, $options: 'i' } } " +
            "] }")
     Page<DatingEvent> findByKeyword(String keyword, Pageable pageable);
+
+    // 사용자 참여 미팅 UUID 목록으로 이벤트 조회
+    List<DatingEvent> findByMeetingUuidIn(Collection<UUID> meetingUuids);
 }

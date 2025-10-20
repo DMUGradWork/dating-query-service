@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @Slf4j
 @RestController
-@RequestMapping("/users/{authUserId}/events")
+@RequestMapping("/users/me/events")
 @RequiredArgsConstructor
 public class UserEventController {
 
@@ -20,10 +20,10 @@ public class UserEventController {
 
     @GetMapping
     public ResponseEntity<PagedResponse<DatingEventResponse>> getUserEvents(
-            @PathVariable UUID authUserId,
+            @RequestHeader("X-User-Id") UUID authUserId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        log.info("GET /users/{}/events - page: {}, size: {}", authUserId, page, size);
+        log.info("GET /users/me/events - authUserId: {}, page: {}, size: {}", authUserId, page, size);
 
         PagedResponse<DatingEventResponse> response =
                 datingEventService.getUserEvents(authUserId, page, size);
