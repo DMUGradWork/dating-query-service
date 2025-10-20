@@ -3,7 +3,7 @@
 MVP에서는 "최소 동작 보장"에 집중합니다. 아래 3가지가 완료되면 MVP 기준 충족으로 간주합니다.
 
 ## P0 — 최소 기능 (우선 완료)
-- [ ] 이벤트 목록 조회 동작 확인 (GET `/events`)
+- [x] 이벤트 목록 조회 동작 확인 (GET `/events`)
   - 빈 DB면 `content=[]`, 200 OK 반환
   - 페이지네이션 파라미터 가드: `page>=0`, `1<=size<=100`
 - [ ] 이벤트 상세 조회 동작 확인 (GET `/events/{meetingUuid}`)
@@ -27,7 +27,7 @@ MVP에서는 "최소 동작 보장"에 집중합니다. 아래 3가지가 완료
   - 현재는 keyword만 사용, location은 무시됨
 - [ ] 예외/검증 공통화
   - `NotFoundException` + `@ControllerAdvice`로 404/400 응답 일원화
-  - 모든 API에 페이지 파라미터 가드 일관 적용
+  - [x] 모든 API에 페이지 파라미터 가드 일관 적용 (getEvents, searchEvents, getUserEvents)
 
 ## 테스트 (스모크 우선)
 - [ ] Service 단위 테스트 실행 및 GREEN 만들기

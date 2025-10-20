@@ -29,16 +29,23 @@ public class DatingEventServiceImpl implements DatingEventService {
     @Override
     public PagedResponse<DatingEventResponse> getEvents(int page, int size) {
         log.info("Fetching events - page: {}, size: {}", page, size);
-        
+
+        if (page < 0) {
+            throw new IllegalArgumentException("page must be >= 0");
+        }
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException("size must be between 1 and 100");
+        }
+
         Pageable pageable = PageRequest.of(page, size);
         Page<DatingEvent> eventsPage = datingEventRepository
                 .findAllByOrderByCreatedAtDesc(pageable);
-        
+
         List<DatingEventResponse> content = eventsPage.getContent()
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
-        
+
         return PagedResponse.from(eventsPage, content);
     }
     
@@ -101,24 +108,31 @@ public class DatingEventServiceImpl implements DatingEventService {
     
     @Override
     public PagedResponse<DatingEventResponse> searchEvents(String keyword, String location, int page, int size) {
-        log.info("Searching events - keyword: {}, location: {}, page: {}, size: {}", 
+        log.info("Searching events - keyword: {}, location: {}, page: {}, size: {}",
                 keyword, location, page, size);
-        
+
+        if (page < 0) {
+            throw new IllegalArgumentException("page must be >= 0");
+        }
+        if (size < 1 || size > 100) {
+            throw new IllegalArgumentException("size must be between 1 and 100");
+        }
+
         Pageable pageable = PageRequest.of(page, size);
         Page<DatingEvent> eventsPage;
-        
+
         if (keyword != null && !keyword.trim().isEmpty()) {
             eventsPage = datingEventRepository.findByKeyword(keyword.trim(), pageable);
         } else {
             // 키워드가 없으면 전체 조회
             eventsPage = datingEventRepository.findAllByOrderByCreatedAtDesc(pageable);
         }
-        
+
         List<DatingEventResponse> content = eventsPage.getContent()
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
-        
+
         return PagedResponse.from(eventsPage, content);
     }
     
