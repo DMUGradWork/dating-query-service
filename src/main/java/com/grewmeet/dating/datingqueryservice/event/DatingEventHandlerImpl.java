@@ -1,19 +1,13 @@
 package com.grewmeet.dating.datingqueryservice.event;
 
 import com.grewmeet.dating.datingqueryservice.domain.DatingEvent;
-import com.grewmeet.dating.datingqueryservice.domain.EventParticipant;
 import com.grewmeet.dating.datingqueryservice.domain.EventStatus;
-import com.grewmeet.dating.datingqueryservice.domain.ParticipantStatus;
 import com.grewmeet.dating.datingqueryservice.repository.DatingEventRepository;
 import com.grewmeet.dating.datingqueryservice.repository.EventParticipantRepository;
 import com.grewmeet.dating.datingqueryservice.saga.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDateTime;
-import java.util.Optional;
 
 /**
  * 데이팅 이벤트 처리 구현체
