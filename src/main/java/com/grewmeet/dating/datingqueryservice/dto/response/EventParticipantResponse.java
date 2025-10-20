@@ -1,11 +1,13 @@
 package com.grewmeet.dating.datingqueryservice.dto.response;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record EventParticipantResponse(
-    Long id,
-    Long eventId,
-    Long userId,
+    UUID meetingUuid,
+    UUID authUserId,
+    String gender,
     String status, // ACTIVE, WITHDRAWN
-    LocalDateTime joinedAt
+    LocalDateTime joinedAt,
+    LocalDateTime leftAt
 ) {}

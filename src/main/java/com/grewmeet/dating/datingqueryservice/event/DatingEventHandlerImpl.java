@@ -2,9 +2,9 @@ package com.grewmeet.dating.datingqueryservice.event;
 
 import com.grewmeet.dating.datingqueryservice.domain.DatingEvent;
 import com.grewmeet.dating.datingqueryservice.domain.EventStatus;
+import com.grewmeet.dating.datingqueryservice.event.schema.*;
 import com.grewmeet.dating.datingqueryservice.repository.DatingEventRepository;
 import com.grewmeet.dating.datingqueryservice.repository.EventParticipantRepository;
-import com.grewmeet.dating.datingqueryservice.saga.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -25,32 +25,36 @@ public class DatingEventHandlerImpl implements DatingEventHandler {
     @Override
     public void handleMeetingCreated(DatingMeetingCreated event) {
         log.info("Processing DatingMeetingCreated event: {}", event);
-        
+
         try {
             // 중복 이벤트 처리 방지 - 이미 존재하는지 확인
-            if (datingEventRepository.findByEventId(event.datingMeetingId()).isPresent()) {
-                log.warn("Dating event already exists with ID: {}", event.datingMeetingId());
+            if (datingEventRepository.findByMeetingUuid(event.meetingUuid()).isPresent()) {
+                log.warn("Dating event already exists with UUID: {}", event.meetingUuid());
                 return;
             }
-            
+
             // DatingEvent 엔티티 생성
             DatingEvent datingEvent = DatingEvent.builder()
-                    .eventId(event.datingMeetingId())
+                    .meetingUuid(event.meetingUuid())
                     .title(event.title())
                     .description(event.description())
+                    .hostAuthUserId(event.hostAuthUserId())
+                    .hostNickname(event.hostNickname())
                     .meetingDateTime(event.meetingDateTime())
                     .location(event.location())
-                    .maxParticipants(event.maxParticipants())
-                    .currentParticipants(0) // 초기값 0
+                    .maxMaleParticipants(event.maxMaleParticipants())
+                    .maxFemaleParticipants(event.maxFemaleParticipants())
+                    .currentMaleParticipants(0) // 초기값 0
+                    .currentFemaleParticipants(0) // 초기값 0
                     .status(EventStatus.ACTIVE) // 초기 상태는 ACTIVE
                     .createdAt(event.createdAt())
                     .updatedAt(event.createdAt())
                     .build();
-            
+
             // 데이터베이스에 저장
             DatingEvent savedEvent = datingEventRepository.save(datingEvent);
-            log.info("Successfully created dating event: {}", savedEvent.getEventId());
-            
+            log.info("Successfully created dating event: {}", savedEvent.getMeetingUuid());
+
         } catch (Exception e) {
             log.error("Failed to process DatingMeetingCreated event: {}", event, e);
             throw new RuntimeException("Failed to create dating event", e);
@@ -75,20 +79,20 @@ public class DatingEventHandlerImpl implements DatingEventHandler {
     }
     
     @Override
-    public void handleParticipantJoined(ParticipantJoined event) {
-        log.info("Processing ParticipantJoined event: {}", event);
+    public void handleParticipantJoined(DatingMeetingParticipantJoinedEvent event) {
+        log.info("Processing DatingMeetingParticipantJoinedEvent: {}", event);
         // TODO: Read Model 업데이트 로직 구현
         // 1. EventParticipant 엔티티 생성
-        // 2. DatingEvent의 currentParticipants 증가
+        // 2. DatingEvent의 currentParticipants 증가 (성별별로)
         // 3. 정원이 찬 경우 status를 FULL로 변경
     }
-    
+
     @Override
-    public void handleParticipantLeft(ParticipantLeft event) {
-        log.info("Processing ParticipantLeft event: {}", event);
+    public void handleParticipantLeft(DatingMeetingParticipantLeftEvent event) {
+        log.info("Processing DatingMeetingParticipantLeftEvent: {}", event);
         // TODO: Read Model 업데이트 로직 구현
         // 1. EventParticipant 상태를 WITHDRAWN으로 변경
-        // 2. DatingEvent의 currentParticipants 감소
+        // 2. DatingEvent의 currentParticipants 감소 (성별별로)
         // 3. FULL 상태였다면 ACTIVE로 변경
     }
 }

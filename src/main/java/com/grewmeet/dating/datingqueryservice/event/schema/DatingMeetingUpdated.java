@@ -1,0 +1,15 @@
+package com.grewmeet.dating.datingqueryservice.event.schema;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public record DatingMeetingUpdated(
+        UUID meetingUuid,
+        String title,
+        String description,
+        LocalDateTime meetingDateTime,
+        String location,
+        Integer maxMaleParticipants,
+        Integer maxFemaleParticipants,
+        LocalDateTime updatedAt
+) {}

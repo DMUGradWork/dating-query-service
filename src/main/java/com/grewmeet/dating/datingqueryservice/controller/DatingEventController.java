@@ -9,6 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @Slf4j
 @RestController
 @RequestMapping("/events")
@@ -27,21 +29,21 @@ public class DatingEventController {
         return ResponseEntity.ok(response);
     }
     
-    @GetMapping("/{eventId}")
-    public ResponseEntity<DatingEventResponse> getEvent(@PathVariable Long eventId) {
-        log.info("GET /events/{}", eventId);
-        
-        DatingEventResponse response = datingEventService.getEvent(eventId);
+    @GetMapping("/{meetingUuid}")
+    public ResponseEntity<DatingEventResponse> getEvent(@PathVariable UUID meetingUuid) {
+        log.info("GET /events/{}", meetingUuid);
+
+        DatingEventResponse response = datingEventService.getEvent(meetingUuid);
         return ResponseEntity.ok(response);
     }
-    
-    @GetMapping("/{eventId}/participants")
+
+    @GetMapping("/{meetingUuid}/participants")
     public ResponseEntity<PagedResponse<EventParticipantResponse>> getEventParticipants(
-            @PathVariable Long eventId) {
-        log.info("GET /events/{}/participants", eventId);
-        
-        PagedResponse<EventParticipantResponse> response = 
-                datingEventService.getEventParticipants(eventId);
+            @PathVariable UUID meetingUuid) {
+        log.info("GET /events/{}/participants", meetingUuid);
+
+        PagedResponse<EventParticipantResponse> response =
+                datingEventService.getEventParticipants(meetingUuid);
         return ResponseEntity.ok(response);
     }
     
