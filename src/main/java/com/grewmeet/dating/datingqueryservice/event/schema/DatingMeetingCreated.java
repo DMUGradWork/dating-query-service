@@ -13,5 +13,7 @@ public record DatingMeetingCreated(
         String location,
         Integer maxMaleParticipants,
         Integer maxFemaleParticipants,
+        Integer currentMaleParticipants,
+        Integer currentFemaleParticipants,
         LocalDateTime createdAt
 ) {}
