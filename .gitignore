@@ -69,3 +69,11 @@ Thumbs.db
 
 ### Docker override files ###
 docker-compose.override.yml
+
+### Codex Agents
+AGENTS.md
+
+### Claude
+./.claude
+CLAUDE.md
+.serena

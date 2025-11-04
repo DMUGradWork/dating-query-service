@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: dating-query-service
+
+  # Embedded MongoDB for Testing
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: dating_query_test
+
+  # Kafka Configuration (disabled for tests)
+  kafka:
+    bootstrap-servers: ${spring.embedded.kafka.brokers:localhost:9092}
+
+# Server Configuration
+server:
+  port: 0
+
+# Logging Configuration
+logging:
+  level:
+    root: WARN
+    com.grewmeet.dating.datingqueryservice: INFO

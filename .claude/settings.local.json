@@ -6,5 +6,10 @@
     "filesystem",
     "sequential-thinking",
     "memory"
-  ]
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__filesystem__read_text_file"
+    ]
+  }
 }

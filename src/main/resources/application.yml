@@ -1,30 +1,58 @@
 spring:
   application:
     name: dating-query-service
-  
+
   # MongoDB Configuration
   data:
     mongodb:
       host: localhost
       port: 27017
       database: dating_query_db
-  
+      username: root
+      password: root
+      authentication-database: admin
+      auto-index-creation: true
+
   # Kafka Configuration
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
-      group-id: dating-query-service
-      auto-offset-reset: earliest
+      group-id: dating-query-service-v2
+      auto-offset-reset: latest
+      enable-auto-commit: true
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
-      properties:
-        spring:
-          json:
-            trusted:
-              packages: "*"
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
-# Logging
+  # Jackson Configuration
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    time-zone: Asia/Seoul
+
+# Server Configuration
+server:
+  port: 8086
+  error:
+    include-message: always
+    include-binding-errors: always
+
+# Logging Configuration
 logging:
   level:
+    root: WARN
     com.grewmeet.dating.datingqueryservice: INFO
-    org.springframework.kafka: DEBUG
+    com.grewmeet.dating.datingqueryservice.event: DEBUG
+    com.grewmeet.dating.datingqueryservice.service: DEBUG
+    org.springframework.kafka: INFO
+    org.springframework.data.mongodb: OFF
+    org.springframework.boot.autoconfigure: WARN
+
+# Management/Actuator Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
